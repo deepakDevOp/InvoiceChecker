@@ -3,5 +3,4 @@ repos:
     rev: '1.7.8'
     hooks:
       - id: bandit
-        args: ["-r", "app/"]
-        stages: [push]
+        stages: [pre-push]

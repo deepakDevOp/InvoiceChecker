@@ -107,6 +107,18 @@ pytest tests/ --cov=app --cov-report=term-missing
 
 ---
 
+## Security & Static Code Analysis (SAST)
+
+We leverage **Bandit** dynamically nested inside the **pre-commit** boundary to natively block insecure code. The hook triggers implicitly upon executing a `git push`. 
+
+To manually scan your workflow without committing:
+```powershell
+# Scan all local domains explicitly
+pre-commit run --all-files
+```
+
+---
+
 ## Project Structure
 
 ```
@@ -120,10 +132,10 @@ app/
 │   ├── redis_client.py        # async Redis connection factory  (Day 1.4)
 │   ├── celery_app.py          # Celery factory  (Day 2.1)
 │   └── storage.py             # file save/load abstraction  (Day 2.1)
+├── auth/                  # Phase 1 — login, tokens, custom exception traces
+├── clients/               # Phase 1 — Client compliance boundary mappings
 └── modules/
-    ├── auth/                  # Phase 1 — register, login, refresh, logout
-    ├── firms/                 # Phase 1 — CA Firm profile
-    ├── clients/               # Phase 1 — Client CRUD
+    ├── firms/                 # Phase 1 — CA Firm profile overrides
     ├── uploads/               # Phase 2 — file upload, job tracking, WebSocket
     ├── parser/                # Phase 2 — FileParserTask, normalizer, validator
     ├── reconciliation/        # Phase 3 — MatchingEngineTask, engine, models
