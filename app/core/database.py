@@ -1,3 +1,5 @@
+from urllib.parse import quote_plus
+
 from sqlalchemy.ext.asyncio import (
     AsyncSession,
     async_sessionmaker,
@@ -12,8 +14,9 @@ class Base(DeclarativeBase):
     pass
 
 
+_encoded_password = quote_plus(settings.DB_PASSWORD)
 DATABASE_URL = (
-    f"postgresql+asyncpg://{settings.DB_USER}:{settings.DB_PASSWORD}"
+    f"postgresql+asyncpg://{settings.DB_USER}:{_encoded_password}"
     f"@{settings.DB_HOST}:{settings.DB_PORT}/{settings.DB_NAME}"
 )
 
@@ -30,3 +33,11 @@ AsyncSessionFactory = async_sessionmaker(
     class_=AsyncSession,
     expire_on_commit=False,
 )
+
+async def get_db() -> AsyncSession:
+    """
+    Yield a scoped async database session.
+    Transactions are explicitly managed by the service layers using `async with db.begin():`
+    """
+    async with AsyncSessionFactory() as session:
+        yield session

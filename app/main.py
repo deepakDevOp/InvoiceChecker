@@ -1,11 +1,14 @@
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from sqlalchemy import text
-from sqlalchemy.exc import OperationalError
+from loguru import logger
 
+from app.auth.routes.v1.auth_routes import router as auth_router
+from app.clients.routes.v1.clients_routes import router as clients_router
 from app.core.database import engine
-
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -22,7 +25,35 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+@app.exception_handler(Exception)
+async def global_exception_handler(request: Request, exc: Exception):
+    """
+    Global interceptor for all unhandled catastrophic traces.
+    Ensures exceptions propagating from services strictly log full tracebacks 
+    across all files back to the gateway.
+    """
+    logger.exception(f"Unhandled system fault crashing at route {request.url.path}")
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "Internal Server Error"}
+    )
 
+
+# ── Middleware ───────────────────────────────────────────────────────────────
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # For dev. In production, load from settings.
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# ── Routers ──────────────────────────────────────────────────────────────────
+app.include_router(auth_router, prefix="/api/v1")
+app.include_router(clients_router, prefix="/api/v1")
+
+
+# ── Health check ─────────────────────────────────────────────────────────────
 @app.get("/health", tags=["Health"])
 async def health_check():
     """
@@ -33,7 +64,7 @@ async def health_check():
         async with engine.connect() as conn:
             await conn.execute(text("SELECT 1"))
         db_status = "connected"
-    except OperationalError:
+    except Exception:
         db_status = "error"
 
     return {"status": "ok", "db": db_status}

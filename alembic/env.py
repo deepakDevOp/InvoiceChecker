@@ -12,9 +12,9 @@ from alembic import context
 # Add new model imports here as each phase introduces new tables.
 from app.core.database import Base, DATABASE_URL  # noqa: F401 — registers Base.metadata
 
-# Phase 1 models (uncomment as they are created in Day 1.2):
-# from app.modules.auth.models import CaFirm       # noqa: F401
-# from app.modules.clients.models import Client    # noqa: F401
+# Phase 1 models
+from app.auth.auth_models import CaFirm       # noqa: F401
+from app.clients.clients_models import Client
 
 # Phase 2 models (uncomment in Day 2.2 / 2.3):
 # from app.modules.uploads.models import UploadJob              # noqa: F401
@@ -33,7 +33,8 @@ if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
 # Inject DATABASE_URL constructed in database.py (from individual .env components)
-config.set_main_option("sqlalchemy.url", DATABASE_URL)
+# ConfigParser treats '%' as interpolation — escape it with '%%'
+config.set_main_option("sqlalchemy.url", DATABASE_URL.replace("%", "%%"))
 
 # Target metadata for --autogenerate support
 target_metadata = Base.metadata
