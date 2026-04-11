@@ -6,6 +6,7 @@ All functions are pure / stateless — no DB or HTTP dependencies.
 """
 
 from datetime import datetime, timedelta, timezone
+from typing import Any
 from uuid import UUID, uuid4
 
 from jose import JWTError, jwt
@@ -29,6 +30,7 @@ def verify_password(plain: str, hashed: str) -> bool:
 
 
 # ── JWT tokens ───────────────────────────────────────────────────────────────
+
 
 def create_access_token(
     firm_id: UUID | str,
@@ -54,10 +56,7 @@ def create_access_token(
       - iat: issued-at timestamp
     """
     now = datetime.now(timezone.utc)
-    expire = now + (
-        expires_delta
-        or timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
-    )
+    expire = now + (expires_delta or timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES))
     payload = {
         "sub": str(firm_id),
         "id": str(firm_id),
@@ -88,7 +87,8 @@ def create_refresh_token(firm_id: UUID | str) -> str:
     }
     return jwt.encode(payload, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
 
-def decode_token(token: str, expected_type: str = "access") -> dict:
+
+def decode_token(token: str, expected_type: str = "access") -> dict[str, Any]:
     """
     Decode and validate a JWT token matching expected type.
     Raises JWTError if invalid.

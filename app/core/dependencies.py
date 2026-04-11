@@ -22,8 +22,8 @@ from app.core.security import decode_token
 _bearer_scheme = HTTPBearer(auto_error=True)
 
 
-
 # ── Current authenticated firm ───────────────────────────────────────────────
+
 
 async def get_current_firm(
     credentials: Annotated[HTTPAuthorizationCredentials, Depends(_bearer_scheme)],
@@ -47,12 +47,10 @@ async def get_current_firm(
         if firm_id_str is None:
             raise credentials_exception
         firm_id = UUID(firm_id_str)
-    except (JWTError, ValueError):
-        raise credentials_exception
+    except (JWTError, ValueError) as exc:
+        raise credentials_exception from exc
 
-    result = await db.execute(
-        select(CaFirm).where(CaFirm.id == firm_id)
-    )
+    result = await db.execute(select(CaFirm).where(CaFirm.id == firm_id))
     firm = result.scalar_one_or_none()
 
     if firm is None:

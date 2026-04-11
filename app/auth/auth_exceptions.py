@@ -6,6 +6,7 @@ These are raised by the service layer and handled by the router layer.
 
 class EmailAlreadyExistsError(Exception):
     """Raised when a registration email is already in use."""
+
     def __init__(self, message: str = "A firm with this email already exists."):
         self.message = message
         super().__init__(self.message)
@@ -13,6 +14,7 @@ class EmailAlreadyExistsError(Exception):
 
 class DuplicateFieldError(Exception):
     """Raised when a unique field (PAN, GSTIN, Reg No.) already exists."""
+
     def __init__(self, field: str, message: str | None = None):
         self.field = field
         self.message = message or f"A firm with this {self.field} already exists."
@@ -36,6 +38,7 @@ class RegistrationNumberAlreadyExistsError(DuplicateFieldError):
 
 class InvalidCredentialsError(Exception):
     """Raised when login credentials are invalid."""
+
     def __init__(self, message: str = "Invalid email or password."):
         self.message = message
         super().__init__(self.message)
@@ -43,6 +46,7 @@ class InvalidCredentialsError(Exception):
 
 class InvalidTokenError(Exception):
     """Raised when a JWT token is invalid, expired, or of the wrong type."""
+
     def __init__(self, message: str = "Invalid or expired refresh token."):
         self.message = message
         super().__init__(self.message)
@@ -50,6 +54,7 @@ class InvalidTokenError(Exception):
 
 class AccountDeactivatedError(Exception):
     """Raised when a deactivated account attempts login."""
+
     def __init__(self, message: str = "Account is deactivated. Contact support."):
         self.message = message
         super().__init__(self.message)

@@ -1,3 +1,4 @@
+from collections.abc import AsyncGenerator
 from urllib.parse import quote_plus
 
 from sqlalchemy.ext.asyncio import (
@@ -34,7 +35,8 @@ AsyncSessionFactory = async_sessionmaker(
     expire_on_commit=False,
 )
 
-async def get_db() -> AsyncSession:
+
+async def get_db() -> AsyncGenerator[AsyncSession, None]:
     """
     Yield a scoped async database session.
     Transactions are explicitly managed by the service layers using `async with db.begin():`

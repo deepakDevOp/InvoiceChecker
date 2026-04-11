@@ -52,9 +52,7 @@ class Client(Base):
     gstin: Mapped[str | None] = mapped_column(
         String(15), unique=True, nullable=True, comment="GSTIN of the client"
     )
-    pan: Mapped[str | None] = mapped_column(
-        String(10), nullable=True, comment="PAN of the client"
-    )
+    pan: Mapped[str | None] = mapped_column(String(10), nullable=True, comment="PAN of the client")
 
     # ── Contact details ──────────────────────────────────────────────────────
     address: Mapped[str | None] = mapped_column(Text, nullable=True)
@@ -85,10 +83,14 @@ class Client(Base):
         UUID(as_uuid=True), nullable=True, comment="ID of the entity that last updated this record"
     )
     deleted_at: Mapped[datetime | None] = mapped_column(
-        DateTime(timezone=True), nullable=True, comment="Timestamp when this record was soft-deleted"
+        DateTime(timezone=True),
+        nullable=True,
+        comment="Timestamp when this record was soft-deleted",
     )
     deleted_by: Mapped[uuid.UUID | None] = mapped_column(
-        UUID(as_uuid=True), nullable=True, comment="ID of the entity that performed the soft-deletion"
+        UUID(as_uuid=True),
+        nullable=True,
+        comment="ID of the entity that performed the soft-deletion",
     )
 
     # ── Relationships ────────────────────────────────────────────────────────

@@ -7,41 +7,52 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
-
 # ── Register ─────────────────────────────────────────────────────────────────
+
 
 class RegisterRequest(BaseModel):
     """Payload for CA firm registration."""
+    
+    model_config = ConfigDict(str_strip_whitespace=True)
 
     name: str = Field(
-        ..., min_length=2, max_length=255,
+        ...,
+        min_length=2,
+        max_length=255,
         examples=["CA Associates & Co."],
     )
     email: EmailStr = Field(
-        ..., examples=["ca@example.com"],
+        ...,
+        examples=["ca@example.com"],
     )
     password: str = Field(
-        ..., min_length=8, max_length=128,
+        ...,
+        min_length=8,
+        max_length=128,
         examples=["SecureP@ss123"],
     )
     phone: str | None = Field(
-        None, max_length=15,
+        None,
+        max_length=15,
         examples=["+919876543210"],
     )
     firm_registration_number: str | None = Field(
-        None, max_length=20,
+        None,
+        max_length=20,
         examples=["123456W"],
     )
     pan: str | None = Field(
-        None, max_length=10,
+        None,
+        max_length=10,
         pattern=r"^[A-Z]{5}[0-9]{4}[A-Z]$",
         examples=["ABCDE1234F"],
     )
-    address: str | None = Field(None)
+    address: str | None = Field(None, max_length=500)
     city: str | None = Field(None, max_length=100)
     state: str | None = Field(None, max_length=100)
     pincode: str | None = Field(
-        None, max_length=6,
+        None,
+        max_length=6,
         pattern=r"^\d{6}$",
         examples=["400001"],
     )
@@ -62,8 +73,11 @@ class RegisterResponse(BaseModel):
 
 # ── Login ────────────────────────────────────────────────────────────────────
 
+
 class LoginRequest(BaseModel):
     """Payload for CA firm login."""
+    
+    model_config = ConfigDict(str_strip_whitespace=True)
 
     email: EmailStr = Field(..., examples=["ca@example.com"])
     password: str = Field(..., examples=["SecureP@ss123"])
@@ -71,7 +85,9 @@ class LoginRequest(BaseModel):
 
 class RefreshTokenRequest(BaseModel):
     """Payload for refreshing an access token."""
+
     refresh_token: str
+
 
 class TokenResponse(BaseModel):
     """JWT token response."""
@@ -85,6 +101,7 @@ class TokenResponse(BaseModel):
 
 
 # ── Shared / Generic ────────────────────────────────────────────────────────
+
 
 class MessageResponse(BaseModel):
     """Generic message response."""

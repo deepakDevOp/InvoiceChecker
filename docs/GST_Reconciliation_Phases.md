@@ -95,49 +95,46 @@ app/
 POST   /auth/register            Register a new CA Firm (name, email, password)
 POST   /auth/login               Returns access_token + refresh_token
 POST   /auth/refresh             Rotate refresh token, issue new access_token
-POST   /auth/logout              Invalidate refresh token (server-side blocklist in Redis)
+    POST   /auth/logout              Stateless logout (client must discard tokens)
 
-GET    /firms/me                 Get current firm profile
-PATCH  /firms/me                 Update firm name / email
+    GET    /firms/me                 Get current firm profile
+    PATCH  /firms/me                 Update firm name / email
 
-POST   /clients                  Create a new client under current firm
-GET    /clients                  List all clients for current firm
-GET    /clients/{client_id}      Get single client detail
-PATCH  /clients/{client_id}      Update client name / GSTIN
-DELETE /clients/{client_id}      Soft-delete (set is_active = false)
-```
+    POST   /clients                  Create a new client under current firm
+    GET    /clients                  List all clients for current firm
+    GET    /clients/{client_id}      Get single client detail
+    PATCH  /clients/{client_id}      Update client name / GSTIN
+    DELETE /clients/{client_id}      Soft-delete (set is_active = false)
+    ```
 
----
+    ---
 
-## Security Checklist (Phase 1)
+    ## Security Checklist (Phase 1)
 
-- [ ] Passwords hashed with bcrypt (cost factor ≥ 12)
-- [ ] Access token TTL: 15 minutes; Refresh token TTL: 7 days
-- [ ] Refresh token stored server-side in Redis (enables revocation)
-- [ ] GSTIN format validated with regex `^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$`
-- [ ] All `/clients` routes assert `client.ca_firm_id == current_firm.id` (no IDOR)
-- [ ] Rate-limit `/auth/login` to prevent brute-force (e.g., 10 req/min per IP)
-- [ ] Email uniqueness enforced at DB level (UNIQUE constraint)
+    - [ ] Passwords hashed with bcrypt (cost factor ≥ 12)
+    - [ ] Access token TTL: 15 minutes; Refresh token TTL: 7 days
+    - [ ] GSTIN format validated with regex `^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$`
+    - [ ] All `/clients` routes assert `client.ca_firm_id == current_firm.id` (no IDOR)
+    - [ ] Email uniqueness enforced at DB level (UNIQUE constraint)
 
----
+    ---
 
-## Deliverables — Phase 1
+    ## Deliverables — Phase 1
 
-- [ ] `core/database.py` — SQLAlchemy async engine + session factory
-- [ ] `core/config.py` — pydantic-settings (`DATABASE_URL`, `SECRET_KEY`, `REDIS_URL`, etc.)
-- [ ] `core/security.py` — `hash_password`, `verify_password`, `create_access_token`, `decode_token`
-- [ ] `core/dependencies.py` — `get_current_firm` FastAPI dependency
-- [ ] `modules/auth/router.py` — register, login, refresh, logout
-- [ ] `modules/firms/router.py` — firm profile read/update
-- [ ] `modules/clients/router.py` — full CRUD
-- [ ] `modules/clients/models.py` — SQLAlchemy model
-- [ ] `modules/auth/models.py` + `modules/firms/models.py`
-- [ ] Alembic migration: `0001_create_ca_firms_clients.py`
-- [ ] `tests/phase1/` — auth flow, client CRUD, IDOR protection tests
+    - [ ] `core/database.py` — SQLAlchemy async engine + session factory
+    - [ ] `core/config.py` — pydantic-settings (`DATABASE_URL`, `SECRET_KEY`)
+    - [ ] `core/security.py` — `hash_password`, `verify_password`, `create_access_token`, `decode_token`
+    - [ ] `core/dependencies.py` — `get_current_firm` FastAPI dependency
+    - [ ] `app/auth/routes/v1/auth_routes.py` — register, login, refresh, stateless logout
+    - [ ] `app/firms/routes/v1/firms_routes.py` — firm profile read/update/delete
+    - [ ] `app/clients/routes/v1/clients_routes.py` — full CRUD
+    - [ ] `app/clients/clients_models.py` — SQLAlchemy model
+    - [ ] `app/auth/auth_models.py` — models
+    - [ ] Alembic migration: `0001_create_ca_firms_clients.py`
 
----
+    ---
 
-## Phase 1 Acceptance Criteria
+    ## Phase 1 Acceptance Criteria
 
 | # | Criterion |
 |---|-----------|
