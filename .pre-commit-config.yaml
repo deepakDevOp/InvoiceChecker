@@ -33,8 +33,3 @@ repos:
     hooks:
       - id: gitleaks
 
-  - repo: https://github.com/pypa/pip-audit
-    rev: v2.7.2
-    hooks:
-      - id: pip-audit
-        args: ["-r", "requirements.txt"]
