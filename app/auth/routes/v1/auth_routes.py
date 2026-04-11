@@ -172,3 +172,5 @@ async def logout(data: RefreshTokenRequest) -> Response:
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail=exc.message,
         ) from exc
+
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

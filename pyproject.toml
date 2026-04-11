@@ -44,9 +44,28 @@ exclude = [
     "venv",
     ".venv"
 ]
+plugins = [
+    "pydantic.mypy",
+    "sqlalchemy.ext.mypy.plugin",
+]
+
+[tool.pydantic-mypy]
+init_forbid_extra = true
+warn_required_dynamic_aliases = true
 
 [[tool.mypy.overrides]]
 # Disable strictness on tests
 module = "tests.*"
 disallow_untyped_defs = false
 disallow_incomplete_defs = false
+
+[[tool.mypy.overrides]]
+# FastAPI router decorators are intentionally untyped at the library level.
+# Suppressing [misc] for all route handlers across all versioned route modules.
+module = [
+    "app.auth.routes.v1.auth_routes",
+    "app.clients.routes.v1.clients_routes",
+    "app.firms.routes.v1.firms_routes",
+    "app.main",
+]
+disallow_untyped_decorators = false
