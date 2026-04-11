@@ -12,7 +12,7 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 class RegisterRequest(BaseModel):
     """Payload for CA firm registration."""
-    
+
     model_config = ConfigDict(str_strip_whitespace=True)
 
     name: str = Field(
@@ -76,7 +76,7 @@ class RegisterResponse(BaseModel):
 
 class LoginRequest(BaseModel):
     """Payload for CA firm login."""
-    
+
     model_config = ConfigDict(str_strip_whitespace=True)
 
     email: EmailStr = Field(..., examples=["ca@example.com"])
