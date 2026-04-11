@@ -18,6 +18,17 @@ class ClientCreate(BaseModel):
     )
     pan: str | None = Field(None, max_length=10, pattern=r"^[A-Z]{5}[0-9]{4}[A-Z]$")
 
+    # Reconciliation settings
+    threshold_limit: float = Field(
+        default=1.00,
+        ge=0.0,
+        description="Max INR diff for PARTIAL_MATCH. 0 = only exact amounts match.",
+    )
+    fuzzy_matching_enabled: bool = Field(
+        default=True,
+        description="Enable fuzzy invoice-number matching as a second pass after exact matching.",
+    )
+
 
 class ClientUpdate(BaseModel):
     """Schema for partially updating an existing client (PATCH semantics).
@@ -42,6 +53,17 @@ class ClientUpdate(BaseModel):
         pattern=r"^[A-Z]{5}[0-9]{4}[A-Z]$",
     )
 
+    # Reconciliation settings
+    threshold_limit: float | None = Field(
+        None,
+        ge=0.0,
+        description="Max INR diff for PARTIAL_MATCH. Omit to leave unchanged.",
+    )
+    fuzzy_matching_enabled: bool | None = Field(
+        None,
+        description="Toggle fuzzy invoice-number matching. Omit to leave unchanged.",
+    )
+
 
 class ClientResponse(BaseModel):
     """Schema for returning client data."""
@@ -57,6 +79,8 @@ class ClientResponse(BaseModel):
     phone: str | None
     gstin: str | None
     pan: str | None
+    threshold_limit: float
+    fuzzy_matching_enabled: bool
     is_active: bool
     created_at: datetime
     updated_at: datetime

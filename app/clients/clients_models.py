@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime, timezone
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Index, String, Text, text
+from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Index, String, Text, text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.sql import func
@@ -53,6 +53,31 @@ class Client(Base):
         String(15), unique=True, nullable=True, comment="GSTIN of the client"
     )
     pan: Mapped[str | None] = mapped_column(String(10), nullable=True, comment="PAN of the client")
+
+    # ── Reconciliation settings ───────────────────────────────────────────────
+    threshold_limit: Mapped[float] = mapped_column(
+        Float,
+        nullable=False,
+        default=1.00,
+        server_default=text("1.00"),
+        comment=(
+            "Maximum INR difference allowed between Books and Portal invoice amounts "
+            "for a match to be classified as PARTIAL_MATCH instead of MISMATCHED. "
+            "Diff == 0 → FULLY_MATCHED. Diff <= threshold → PARTIAL_MATCH. "
+            "Diff > threshold → MISMATCHED."
+        ),
+    )
+    fuzzy_matching_enabled: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=True,
+        server_default=text("true"),
+        comment=(
+            "When true, the reconciliation engine runs a second fuzzy-match pass "
+            "(string similarity) on invoice numbers that failed exact normalized matching. "
+            "Disable for audit-sensitive clients where only exact matches are acceptable."
+        ),
+    )
 
     # ── Contact details ──────────────────────────────────────────────────────
     address: Mapped[str | None] = mapped_column(Text, nullable=True)
